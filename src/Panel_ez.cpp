@@ -869,6 +869,11 @@ int TEasy_Panel::create_button(
             } else {
                 font = rge_base_game->get_font(RGE_FONT_ARIAL_10_NORMAL_ALT);
             }
+#if !defined(_MSC_VER) || _MSC_VER > 1200
+            // Port builds only: buttons tall enough for it use the 21-point font.
+            if (font_num == RGE_FONT_COPPERPLATE_12_BOLD && sh >= 40)
+                font = rge_base_game->get_font(RGE_FONT_COPPERPLATE_21_BOLD);
+#endif
             (*button)->set_text_info(text1, font->font, font->font_wid, font->font_hgt, -1, -1);
             if (text2 != 0) {
                 (*button)->set_text(1, text2);
@@ -1009,6 +1014,26 @@ int TEasy_Panel::create_radio_button(
     return 0;
 }
 
+#if !defined(_MSC_VER) || _MSC_VER > 1200
+// Port builds only: the larger font for a menu's label, list or input text.
+// Full-screen menus scale their boxes with the resolution, so 14-point text
+// fits where 10-point did; dialogs have fixed boxes and get 12-point. The
+// in-game screen keeps the original sizes.
+static long menu_text_font(TEasy_Panel* panel, long font_num, int fixed_height) {
+    if (font_num != RGE_FONT_STANDARD && font_num != RGE_FONT_COPPERPLATE_12_BOLD_ALT)
+        return font_num;
+    char* name = panel->panelName();
+    if (name != 0 && (strcmp(name, "Game Screen") == 0 || strcmp(name, "About Dialog") == 0))
+        return font_num;
+    long larger = RGE_FONT_PORT_MENU_LABEL_16;
+    if (font_num == RGE_FONT_STANDARD) {
+        int scaled = panel->scale_ideal_w(100) >= 140 && panel->scale_ideal_h(100) >= 140;
+        larger = scaled && !fixed_height ? RGE_FONT_PORT_MENU_TEXT_14 : RGE_FONT_PORT_MENU_TEXT_12;
+    }
+    return rge_base_game->get_font(larger)->font != 0 ? larger : font_num;
+}
+#endif
+
 int TEasy_Panel::create_text(
     TPanel* parent, TTextPanel** text_panel, int text_id, long x, long y, long width, long height, long font_num, int horz_center,
     int vert_center, int word_wrap
@@ -1027,6 +1052,24 @@ int TEasy_Panel::create_text(
     long ideal_y = this->scale_ideal_y(y);
     long ideal_w = this->scale_ideal_w(width);
     long ideal_h = this->scale_ideal_h(height);
+#if !defined(_MSC_VER) || _MSC_VER > 1200
+    long original_font = font_num;
+    font_num = menu_text_font(this, font_num, 0);
+    if (font_num != original_font) {
+        // A line is only drawn where the box has room for it: grow a tight box.
+        long lines = 1;
+        for (char* c = text; c != 0 && *c != 0; ++c)
+            lines += *c == '\n';
+        long needed = lines * (rge_base_game->get_font(font_num)->font_hgt + 2);
+        if (word_wrap == 0 || lines > 1) {
+            if (ideal_h < needed) {
+                if (vert_center != 0)
+                    ideal_y -= (needed - ideal_h) / 2;
+                ideal_h = needed;
+            }
+        }
+    }
+#endif
 
     *text_panel = new TTextPanel;
     if (*text_panel != 0 && (*text_panel)->error_code == 0) {
@@ -1053,6 +1096,15 @@ int TEasy_Panel::create_text(
             }
             (*text_panel)->set_word_wrap(word_wrap);
             (*text_panel)->set_text(text);
+#if !defined(_MSC_VER) || _MSC_VER > 1200
+            // A message too long for its dialog keeps the original size.
+            if (font_num != original_font && word_wrap != 0 && this->scale_ideal_h(100) == 100
+                && (*text_panel)->numberLines() > (*text_panel)->numberDrawLines()) {
+                font = rge_base_game->get_font(original_font);
+                (*text_panel)->set_font(font->font, font->font_wid, font->font_hgt);
+                (*text_panel)->set_text(text);
+            }
+#endif
             (*text_panel)->set_text_color(this->text_color1, this->text_color2);
             (*text_panel)->set_highlight_text_color(this->focus_color1, this->focus_color2);
             return 1;
@@ -1070,6 +1122,9 @@ int TEasy_Panel::create_text(
     long ideal_y = this->scale_ideal_y(y);
     long ideal_w = this->scale_ideal_w(width);
     long ideal_h = this->scale_ideal_h(height);
+#if !defined(_MSC_VER) || _MSC_VER > 1200
+    font_num = menu_text_font(this, font_num, 0);
+#endif
 
     TTextPanel* text_panel_instance = new TTextPanel;
     *text_panel = text_panel_instance;
@@ -1114,6 +1169,9 @@ int TEasy_Panel::create_input(
     long ideal_y = this->scale_ideal_y(y);
     long ideal_w = this->scale_ideal_w(width);
     long ideal_h = this->scale_ideal_h(height);
+#if !defined(_MSC_VER) || _MSC_VER > 1200
+    font_num = menu_text_font(this, font_num, 0);
+#endif
 
     *input_panel = new TInputPanel;
     if (*input_panel != 0 && (*input_panel)->error_code == 0) {
@@ -1153,6 +1211,9 @@ int TEasy_Panel::create_edit(
     int scaled_x = this->scale_ideal_x(x);
     int scaled_y = this->scale_ideal_y(y);
     int scaled_width = this->scale_ideal_w(width);
+#if !defined(_MSC_VER) || _MSC_VER > 1200
+    font_num = menu_text_font(this, font_num, 1);
+#endif
 
     *edit_panel = new TEditPanel;
     if (*edit_panel != 0 && (*edit_panel)->error_code == 0) {
@@ -1203,6 +1264,9 @@ int TEasy_Panel::create_drop_down(
     long button_size = this->scale_ideal_w(18);
     long list_w = this->scale_ideal_w(list_width);
     long list_h = this->scale_ideal_h(list_height);
+#if !defined(_MSC_VER) || _MSC_VER > 1200
+    font_num = menu_text_font(this, font_num, 0);
+#endif
     if (font_num >= 0)
         rge_base_game->get_font(font_num);
     else
@@ -1273,6 +1337,9 @@ int TEasy_Panel::create_list(TPanel* parent, TListPanel** list_panel, long x, lo
 
     width = this->scale_ideal_w(width);
     long ideal_h = this->scale_ideal_h(height);
+#if !defined(_MSC_VER) || _MSC_VER > 1200
+    font_num = menu_text_font(this, font_num, 0);
+#endif
 
     if (font_num >= 0) {
         rge_base_game->get_font(font_num);

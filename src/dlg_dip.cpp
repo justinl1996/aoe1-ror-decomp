@@ -88,8 +88,13 @@ TribeDiplomacyDialog::TribeDiplomacyDialog(TScreenPanel* parentPanel) : TDialogP
     if (!this->create_text(this, &this->title[1], STRING_ID_DIPLOMACY_NAME, 5, 50, 130, 30, RGE_FONT_STANDARD, 0, 1, 0)) {
         return;
     }
+#if !defined(_MSC_VER) || _MSC_VER > 1200
+#define CIVILIZATION_TITLE_WIDTH 95 // port builds: larger text; the next column starts at 235
+#else
+#define CIVILIZATION_TITLE_WIDTH 80
+#endif
     if (!this->create_text(
-            this, &this->title[2], STRING_ID_DIPLOMACY_CIVILIZATION, 137, 50, 80, 30, RGE_FONT_STANDARD, 0, 1, 0
+            this, &this->title[2], STRING_ID_DIPLOMACY_CIVILIZATION, 137, 50, CIVILIZATION_TITLE_WIDTH, 30, RGE_FONT_STANDARD, 0, 1, 0
         )) {
         return;
     }

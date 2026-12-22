@@ -241,6 +241,34 @@ enum RGE_Font_Index {
     RGE_FONT_STANDARD = 11
 };
 
+#if !defined(_MSC_VER) || _MSC_VER > 1200
+// Port builds only: larger menu text, in font slots the original leaves empty.
+#define RGE_FONT_PORT_MENU_TEXT_12  2
+#define RGE_FONT_PORT_MENU_TEXT_14  3
+#define RGE_FONT_PORT_MENU_LABEL_16 5
+// Port builds only: larger text for the in-game screen, in added font slots.
+#define RGE_FONT_PORT_GAME_BAR_13    12
+#define RGE_FONT_PORT_GAME_PANEL_12  13
+#define RGE_FONT_PORT_GAME_STRIKE_14 14
+#define RGE_FONT_PORT_COUNT          15
+#endif
+
+// In-game screen text: the top bar, the selected-object panel, and the text
+// drawn over the map with the height of one of its rows.
+#if !defined(_MSC_VER) || _MSC_VER > 1200
+#define GAME_BAR_FONT      RGE_FONT_PORT_GAME_BAR_13
+#define GAME_PANEL_FONT    RGE_FONT_PORT_GAME_PANEL_12
+#define GAME_OVERLAY_FONT  RGE_FONT_PORT_MENU_TEXT_14
+#define GAME_STRIKE_FONT   RGE_FONT_PORT_GAME_STRIKE_14
+#define GAME_OVERLAY_ROW   25
+#else
+#define GAME_BAR_FONT      RGE_FONT_STANDARD
+#define GAME_PANEL_FONT    RGE_FONT_ARIAL_10_NORMAL
+#define GAME_OVERLAY_FONT  RGE_FONT_STANDARD
+#define GAME_STRIKE_FONT   RGE_FONT_STRIKEOUT
+#define GAME_OVERLAY_ROW   20
+#endif
+
 struct RGE_Font {
     void* font;
     long font_wid;

@@ -7,7 +7,7 @@
 
 TRIBE_Panel_Time::TRIBE_Panel_Time(TDrawArea* render_area_in, TPanel* parent_in) : TPanel() {
     this->handle_mouse_input = 0;
-    this->font = rge_base_game->get_font(RGE_FONT_STANDARD)->font;
+    this->font = rge_base_game->get_font(GAME_OVERLAY_FONT)->font;
     this->color1 = 0xFFFFFF;
     this->color2 = 0;
     this->clock_type = 0;

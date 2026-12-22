@@ -1815,7 +1815,11 @@ int RGE_Base_Game::setup_fonts() {
     short i;
     TEXTMETRICA tm;
 
+#if !defined(_MSC_VER) || _MSC_VER > 1200
+    this->font_num = RGE_FONT_PORT_COUNT;
+#else
     this->font_num = 12;
+#endif
     this->fonts = (RGE_Font*) calloc(this->font_num, sizeof(RGE_Font));
     if (this->fonts == 0)
         return 0;
@@ -1836,6 +1840,35 @@ int RGE_Base_Game::setup_fonts() {
             case 4:
                 font = this->make_font(dc, STRING_ID_FONT_COPPERPLATE_12_BOLD_ALT, 0);
                 break;
+#if !defined(_MSC_VER) || _MSC_VER > 1200
+            // Port builds only: larger menu text in slots the original leaves empty.
+            // Panel_ez.cpp (menu_text_font) chooses between them.
+            case RGE_FONT_PORT_MENU_TEXT_12:
+            case RGE_FONT_PORT_MENU_TEXT_14:
+            case RGE_FONT_PORT_MENU_LABEL_16: {
+                char face_name[256];
+                this->get_string(
+                    i == RGE_FONT_PORT_MENU_LABEL_16 ? STRING_ID_FONT_COPPERPLATE_12_BOLD_ALT : STRING_ID_FONT_ARIAL_10_BOLD,
+                    face_name, 256
+                );
+                int size = i == RGE_FONT_PORT_MENU_LABEL_16 ? 16 : i == RGE_FONT_PORT_MENU_TEXT_14 ? 14 : 12;
+                font = face_name[0] != 0 ? this->make_font(dc, face_name, size, 700, 0) : 0;
+                break;
+            }
+            // Larger in-game text; see GAME_BAR_FONT and the others in basegame.h.
+            case RGE_FONT_PORT_GAME_BAR_13:
+            case RGE_FONT_PORT_GAME_PANEL_12:
+            case RGE_FONT_PORT_GAME_STRIKE_14: {
+                char face_name[256];
+                this->get_string(STRING_ID_FONT_ARIAL_10_BOLD, face_name, 256);
+                int size = i == RGE_FONT_PORT_GAME_BAR_13 ? 13 : i == RGE_FONT_PORT_GAME_PANEL_12 ? 12 : 14;
+                int weight = i == RGE_FONT_PORT_GAME_PANEL_12 ? 400 : 700;
+                font = face_name[0] != 0
+                    ? this->make_font(dc, face_name, size, weight, i == RGE_FONT_PORT_GAME_STRIKE_14)
+                    : 0;
+                break;
+            }
+#endif
             case 6:
                 font = this->make_font(dc, STRING_ID_FONT_ARIAL_8_NORMAL, 0);
                 break;
@@ -2014,6 +2047,13 @@ HFONT RGE_Base_Game::make_font(HDC dc, long string_id, int strike_out) {
 
     this->get_string(string_id + 1, point_size_str, 10);
     point_size = atoi(point_size_str);
+#if !defined(_MSC_VER) || _MSC_VER > 1200
+    // Port builds only (VC5 and VC6 keep the original size): larger menu button
+    // text. 18 points is the most that fits the 30-pixel buttons of the dialogs,
+    // which do not scale with the resolution.
+    if (string_id == STRING_ID_FONT_COPPERPLATE_12_BOLD && point_size < 18)
+        point_size = 18;
+#endif
 
     this->get_string(string_id + 2, style, 10);
     if (strstr(style, "B") != 0 || strstr(style, "b") != 0)

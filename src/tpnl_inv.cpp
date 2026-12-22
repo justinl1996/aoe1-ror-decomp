@@ -78,6 +78,28 @@ void TRIBE_Panel_Inven::draw() {
 
         long x = this->pnl_x + 0x20;
         long y = this->pnl_y + 2;
+#if !defined(_MSC_VER) || _MSC_VER > 1200
+        // Port builds only: the largest text whose widest number fits before the next icon.
+        static const int resources[4] = { RGE_RESOURCE_WOOD, RGE_RESOURCE_FOOD, RGE_RESOURCE_GOLD, RGE_RESOURCE_STONE };
+        static const int font_nums[3] = { GAME_BAR_FONT, RGE_FONT_PORT_MENU_TEXT_12, RGE_FONT_STANDARD };
+        for (int size = 0; size < 3; ++size) {
+            RGE_Font* number_font = rge_base_game->get_font(font_nums[size]);
+            if (number_font->font == 0)
+                continue;
+            gdi_select_object(this->render_area->DrawDc, number_font->font);
+            long widest = 0;
+            for (int resource = 0; resource < 4; ++resource) {
+                SIZE extent;
+                sprintf(str, s_fmt_ld, (long) this->player->attributes[resources[resource]]);
+                gdi_get_text_extent_point32(this->render_area->DrawDc, str, strlen(str), &extent);
+                if (extent.cx > widest)
+                    widest = extent.cx;
+            }
+            y = this->pnl_y + (20 - number_font->font_hgt) / 2;
+            if (widest <= 41)
+                break;
+        }
+#endif
 
         sprintf(str, s_fmt_ld, (long) this->player->attributes[RGE_RESOURCE_WOOD]);
         gdi_set_text_color(this->render_area->DrawDc, this->back_color);

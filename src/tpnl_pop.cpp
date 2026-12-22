@@ -9,7 +9,7 @@ TRIBE_Panel_Pop::TRIBE_Panel_Pop(TDrawArea* render_area_in, TPanel* parent_in) {
     RGE_Font* f;
 
     this->handle_mouse_input = 0;
-    f = rge_base_game->get_font(RGE_FONT_STANDARD);
+    f = rge_base_game->get_font(GAME_OVERLAY_FONT);
     this->font = f->font;
     this->color1 = 0xFFFFFF;
     this->color2 = 0;

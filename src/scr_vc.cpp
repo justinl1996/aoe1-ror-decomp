@@ -75,7 +75,12 @@ TRIBE_Mission_Screen::TRIBE_Mission_Screen(char* text_in, unsigned char from_gam
     }
 
     set_ideal_size(1024, 768);
+#if !defined(_MSC_VER) || _MSC_VER > 1200
+    // Port builds only: room for the larger title, on the same centre line.
+    this->position_panel(this->title, 3, 5, 1018, 40);
+#else
     this->position_panel(this->title, 3, 15, 1018, 20);
+#endif
     this->position_panel(this->list, 40, 65, 944, 310);
     this->position_panel(this->text_buttons[0], 10, 690, 240, 50);
     this->position_panel(*text_button_1, 266, 690, 240, 50);

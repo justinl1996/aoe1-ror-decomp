@@ -12,6 +12,27 @@
 #include <stdlib.h>
 #include <string.h>
 
+// Sizes of the in-game text panels. Port builds use larger fonts (basegame.h).
+#if !defined(_MSC_VER) || _MSC_VER > 1200
+#define GAME_AGE_Y       0
+#define GAME_AGE_HEIGHT  20
+#define GAME_POP_WIDTH   240
+#define GAME_TIME_WIDTH  180
+#define GAME_CLOCK_WIDTH 260
+#define GAME_HELP_HEIGHT 50
+#define GAME_CHAT_WIDTH  880
+#define GAME_SCORE_WIDTH 300
+#else
+#define GAME_AGE_Y       2
+#define GAME_AGE_HEIGHT  16
+#define GAME_POP_WIDTH   160
+#define GAME_TIME_WIDTH  120
+#define GAME_CLOCK_WIDTH 170
+#define GAME_HELP_HEIGHT 34
+#define GAME_CHAT_WIDTH  620
+#define GAME_SCORE_WIDTH 200
+#endif
+
 static char s_Game_Screen[] = "Game Screen";
 static char s_Help_Dialog[] = "Help Dialog";
 static char s_Send_Quick_Message_Dialog[] = "Send Quick Message Dialog";
@@ -207,7 +228,7 @@ TRIBE_Screen_Game::TRIBE_Screen_Game() : TScreenPanel(s_Game_Screen) {
     TRIBE_Main_View* main_view_for_map = this->main_view;
     this->map_view->main_view = main_view_for_map;
 
-    RGE_Font* font = rge_base_game->get_font(RGE_FONT_STANDARD);
+    RGE_Font* font = rge_base_game->get_font(GAME_BAR_FONT);
     this->inven_panel = new TRIBE_Panel_Inven(this->render_area, this, font->font, (TRIBE_Player*) rge_base_game->get_player());
     if (this->inven_panel == 0 || this->inven_panel->error_code != 0) {
         this->error_code = 1;
@@ -215,7 +236,7 @@ TRIBE_Screen_Game::TRIBE_Screen_Game() : TScreenPanel(s_Game_Screen) {
     }
     this->inven_panel->set_help_info(STRING_ID_HELP_INVENTORY, -1);
 
-    font = rge_base_game->get_font(RGE_FONT_ARIAL_10_NORMAL);
+    font = rge_base_game->get_font(GAME_PANEL_FONT);
     this->object_panel = new TRIBE_Panel_Object(
         this->render_area, this, font->font, font->font_wid, font->font_hgt, this->button_unit_pic, this->button_bldg_pics,
         (TRIBE_Player*) rge_base_game->get_player()
@@ -226,7 +247,7 @@ TRIBE_Screen_Game::TRIBE_Screen_Game() : TScreenPanel(s_Game_Screen) {
     }
     this->object_panel->set_help_info(STRING_ID_HELP_OBJECT_PANEL, STRING_ID_HELP_OBJECT_PANEL_MORE);
 
-    font = rge_base_game->get_font(RGE_FONT_STANDARD);
+    font = rge_base_game->get_font(GAME_BAR_FONT);
     TDigital* sound = rge_base_game->get_sound(1);
     for (i = 0; i < 0x11; i++) {
         this->button_panel[i] = new TRIBE_Panel_Button(
@@ -282,7 +303,7 @@ TRIBE_Screen_Game::TRIBE_Screen_Game() : TScreenPanel(s_Game_Screen) {
     this->button_panel[16]->set_text_msg(str);
 
     {
-        font = rge_base_game->get_font(RGE_FONT_STANDARD);
+        font = rge_base_game->get_font(GAME_OVERLAY_FONT);
         this->text_line_panel = new TMessagePanel(font->font, font->font_wid, font->font_hgt);
         if (this->text_line_panel == 0 || this->text_line_panel->error_code != 0) {
             this->error_code = 1;
@@ -296,7 +317,7 @@ TRIBE_Screen_Game::TRIBE_Screen_Game() : TScreenPanel(s_Game_Screen) {
         this->main_view->message_panel = this->text_line_panel;
 
         this->create_text(
-            this->main_view, &this->quit_message_panel, STRING_ID_GAME_OVER_MESSAGE, 0, 0, 600, 60, RGE_FONT_STANDARD, 1, 1, 0
+            this->main_view, &this->quit_message_panel, STRING_ID_GAME_OVER_MESSAGE, 0, 0, 600, 60, GAME_OVERLAY_FONT, 1, 1, 0
         );
         if (this->quit_message_panel != 0) {
             this->quit_message_panel->set_text_color(0xffffff, 0);
@@ -340,7 +361,7 @@ TRIBE_Screen_Game::TRIBE_Screen_Game() : TScreenPanel(s_Game_Screen) {
     }
 
     rge_base_game->get_sound(1);
-    font = rge_base_game->get_font(RGE_FONT_STANDARD);
+    font = rge_base_game->get_font(GAME_OVERLAY_FONT);
     this->message_panel = new TMessagePanel(font->font, font->font_wid, font->font_hgt);
     this->message_panel2 = new TMessagePanel(font->font, font->font_wid, font->font_hgt);
     this->message_panel3 = new TMessagePanel(font->font, font->font_wid, font->font_hgt);
@@ -366,7 +387,7 @@ TRIBE_Screen_Game::TRIBE_Screen_Game() : TScreenPanel(s_Game_Screen) {
         return;
     }
 
-    font = rge_base_game->get_font(RGE_FONT_STANDARD);
+    font = rge_base_game->get_font(GAME_OVERLAY_FONT);
     for (i = 0; i < 8; i++) {
         TMessagePanel* chat = new TMessagePanel(font->font, font->font_wid, font->font_hgt);
         this->chat_panel[i] = chat;
@@ -378,7 +399,7 @@ TRIBE_Screen_Game::TRIBE_Screen_Game() : TScreenPanel(s_Game_Screen) {
 
     {
         char* initial_text = 0;
-        font = rge_base_game->get_font(RGE_FONT_STANDARD);
+        font = rge_base_game->get_font(GAME_BAR_FONT);
         this->age_panel = new TTextPanel;
         if (this->age_panel == 0 || this->age_panel->error_code != 0) {
             this->error_code = 1;
@@ -424,7 +445,7 @@ TRIBE_Screen_Game::TRIBE_Screen_Game() : TScreenPanel(s_Game_Screen) {
         }
     }
 
-    font = rge_base_game->get_font(RGE_FONT_STANDARD);
+    font = rge_base_game->get_font(GAME_OVERLAY_FONT);
     int num_game_players = 0;
     if (rge_base_game->multiplayerGame()) {
         for (i = 1; i < 9; i++) {
@@ -795,7 +816,7 @@ long TRIBE_Screen_Game::handle_size(long win_wid, long win_hgt) {
     long bottom_top = screen_h - 126;
 
     this->pop_panel->set_positioning(
-        TPanel::PositionLeftTop, (screen_w - 160) / 2, 4, 4, 4, 160, 160, 20, 20, 0, 0, 0, 0
+        TPanel::PositionLeftTop, (screen_w - GAME_POP_WIDTH) / 2, 4, 4, 4, GAME_POP_WIDTH, GAME_POP_WIDTH, GAME_OVERLAY_ROW, GAME_OVERLAY_ROW, 0, 0, 0, 0
     );
 
     if (this->tool_box->active != 0) {
@@ -806,7 +827,7 @@ long TRIBE_Screen_Game::handle_size(long win_wid, long win_hgt) {
     }
 
     this->map_view->set_fixed_position(screen_w - 229, bottom_top + 6, 220, 114);
-    this->age_panel->set_fixed_position(270, 2, screen_w - 532, 16);
+    this->age_panel->set_fixed_position(270, GAME_AGE_Y, screen_w - 532, GAME_AGE_HEIGHT);
     this->fps_panel->set_fixed_position(2, 2, 280, 16);
     this->inven_panel->set_fixed_position(0, 0, 270, 20);
     this->object_panel->set_fixed_position(5, bottom_top + 7, 127, 114);
@@ -840,45 +861,45 @@ long TRIBE_Screen_Game::handle_size(long win_wid, long win_hgt) {
     this->unselect_frame = final_frame;
 
     this->pause_text->set_positioning(TPanel::PositionCentered, 4, 4, 4, 4, 600, 600, 60, 60, 0, 0, 0, 0);
-    this->time_panel->set_positioning(TPanel::PositionLeftTop, 4, 4, 4, 4, 120, 120, 20, 20, 0, 0, 0, 0);
+    this->time_panel->set_positioning(TPanel::PositionLeftTop, 4, 4, 4, 4, GAME_TIME_WIDTH, GAME_TIME_WIDTH, GAME_OVERLAY_ROW, GAME_OVERLAY_ROW, 0, 0, 0, 0);
 
     int clock_y = 4;
     TRIBE_Panel_Time** clock_panel = this->countdown_clock;
     for (int clock_index = 0; clock_index < 10; ++clock_index) {
-        (*clock_panel)->set_positioning(TPanel::PositionRightTop, 4, clock_y, 4, 4, 170, 170, 20, 20, 0, 0, 0, 0);
+        (*clock_panel)->set_positioning(TPanel::PositionRightTop, 4, clock_y, 4, 4, GAME_CLOCK_WIDTH, GAME_CLOCK_WIDTH, GAME_OVERLAY_ROW, GAME_OVERLAY_ROW, 0, 0, 0, 0);
         ++clock_panel;
-        clock_y += 20;
+        clock_y += GAME_OVERLAY_ROW;
     }
 
     if (this->world->score_displayed != 0) {
-        this->text_line_panel->set_positioning(TPanel::PositionLeftBottom, 4, 0, 184, 4, 0, 0, 34, 34, 0, 0, 0, 0);
+        this->text_line_panel->set_positioning(TPanel::PositionLeftBottom, 4, 0, GAME_SCORE_WIDTH - 16, 4, 0, 0, GAME_HELP_HEIGHT, GAME_HELP_HEIGHT, 0, 0, 0, 0);
     } else {
-        this->text_line_panel->set_positioning(TPanel::PositionLeftBottom, 4, 0, 4, 4, 0, 0, 34, 34, 0, 0, 0, 0);
+        this->text_line_panel->set_positioning(TPanel::PositionLeftBottom, 4, 0, 4, 4, 0, 0, GAME_HELP_HEIGHT, GAME_HELP_HEIGHT, 0, 0, 0, 0);
     }
 
     int half_width = (this->main_view->width() - 500) / 2;
-    this->quit_message_panel->set_positioning(TPanel::PositionLeftTop, half_width, 8, half_width, 8, 0, 0, 20, 20, 0, 0, 0, 0);
+    this->quit_message_panel->set_positioning(TPanel::PositionLeftTop, half_width, 8, half_width, 8, 0, 0, GAME_OVERLAY_ROW, GAME_OVERLAY_ROW, 0, 0, 0, 0);
 
-    this->message_panel->set_positioning(TPanel::PositionLeftBottom, 4, 0, 4, 0, 0, 0, 20, 20, 0, 0, 0, this->text_line_panel);
-    this->message_panel2->set_positioning(TPanel::PositionLeftBottom, 4, 0, 4, 0, 0, 0, 20, 20, 0, 0, 0, this->message_panel);
-    this->message_panel3->set_positioning(TPanel::PositionLeftBottom, 4, 0, 4, 0, 0, 0, 20, 20, 0, 0, 0, this->message_panel2);
-    this->message_panel4->set_positioning(TPanel::PositionLeftBottom, 4, 0, 4, 0, 0, 0, 20, 20, 0, 0, 0, this->message_panel3);
-    this->message_panel5->set_positioning(TPanel::PositionLeftBottom, 4, 0, 4, 0, 0, 0, 20, 20, 0, 0, 0, this->message_panel4);
-    this->message_panel6->set_positioning(TPanel::PositionLeftBottom, 4, 0, 4, 0, 0, 0, 20, 20, 0, 0, 0, this->message_panel5);
+    this->message_panel->set_positioning(TPanel::PositionLeftBottom, 4, 0, 4, 0, 0, 0, GAME_OVERLAY_ROW, GAME_OVERLAY_ROW, 0, 0, 0, this->text_line_panel);
+    this->message_panel2->set_positioning(TPanel::PositionLeftBottom, 4, 0, 4, 0, 0, 0, GAME_OVERLAY_ROW, GAME_OVERLAY_ROW, 0, 0, 0, this->message_panel);
+    this->message_panel3->set_positioning(TPanel::PositionLeftBottom, 4, 0, 4, 0, 0, 0, GAME_OVERLAY_ROW, GAME_OVERLAY_ROW, 0, 0, 0, this->message_panel2);
+    this->message_panel4->set_positioning(TPanel::PositionLeftBottom, 4, 0, 4, 0, 0, 0, GAME_OVERLAY_ROW, GAME_OVERLAY_ROW, 0, 0, 0, this->message_panel3);
+    this->message_panel5->set_positioning(TPanel::PositionLeftBottom, 4, 0, 4, 0, 0, 0, GAME_OVERLAY_ROW, GAME_OVERLAY_ROW, 0, 0, 0, this->message_panel4);
+    this->message_panel6->set_positioning(TPanel::PositionLeftBottom, 4, 0, 4, 0, 0, 0, GAME_OVERLAY_ROW, GAME_OVERLAY_ROW, 0, 0, 0, this->message_panel5);
 
     int chat_y = 34;
     TMessagePanel** chat_panel = this->chat_panel;
     for (int chat_index = 0; chat_index < 8; ++chat_index) {
-        (*chat_panel)->set_fixed_position(4, chat_y, 620, 20);
+        (*chat_panel)->set_fixed_position(4, chat_y, GAME_CHAT_WIDTH, GAME_OVERLAY_ROW);
         ++chat_panel;
-        chat_y += 20;
+        chat_y += GAME_OVERLAY_ROW;
     }
 
     short score_index = 7;
     do {
         if (this->score_panel[score_index] != 0) {
             this->score_panel[score_index]->set_positioning(
-                TPanel::PositionRightBottom, 4, 0, 4, score_index == 7 ? 4 : 0, 200, 200, 20, 20, 0, 0, 0,
+                TPanel::PositionRightBottom, 4, 0, 4, score_index == 7 ? 4 : 0, GAME_SCORE_WIDTH, GAME_SCORE_WIDTH, GAME_OVERLAY_ROW, GAME_OVERLAY_ROW, 0, 0, 0,
                 score_index == 7 ? 0 : this->score_panel[score_index + 1]
             );
         }
@@ -3396,7 +3417,7 @@ void TRIBE_Screen_Game::reset_score_display() {
                 special_font = 1;
             }
         }
-        RGE_Font* font = rge_base_game->get_font(special_font != 0 ? RGE_FONT_STRIKEOUT : RGE_FONT_STANDARD);
+        RGE_Font* font = rge_base_game->get_font(special_font != 0 ? GAME_STRIKE_FONT : GAME_OVERLAY_FONT);
 
         icon1 = 0;
         int icon_frame1 = 0;
@@ -3938,9 +3959,9 @@ void TRIBE_Screen_Game::command_score(int show) {
     }
 
     if (this->world->score_displayed != 0) {
-        this->text_line_panel->set_positioning(TPanel::PositionLeftBottom, 4, 0, 184, 4, 0, 0, 34, 34, 0, 0, 0, 0);
+        this->text_line_panel->set_positioning(TPanel::PositionLeftBottom, 4, 0, GAME_SCORE_WIDTH - 16, 4, 0, 0, GAME_HELP_HEIGHT, GAME_HELP_HEIGHT, 0, 0, 0, 0);
     } else {
-        this->text_line_panel->set_positioning(TPanel::PositionLeftBottom, 4, 0, 4, 4, 0, 0, 34, 34, 0, 0, 0, 0);
+        this->text_line_panel->set_positioning(TPanel::PositionLeftBottom, 4, 0, 4, 4, 0, 0, GAME_HELP_HEIGHT, GAME_HELP_HEIGHT, 0, 0, 0, 0);
     }
     this->main_view->set_redraw(TPanel::RedrawNormal);
 }

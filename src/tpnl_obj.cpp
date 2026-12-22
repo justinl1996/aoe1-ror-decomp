@@ -98,6 +98,26 @@ TRIBE_Panel_Object::TRIBE_Panel_Object(
     }
 }
 
+#if !defined(_MSC_VER) || _MSC_VER > 1200
+// Port builds only: selects the panel's font, or the original smaller one where
+// the text is wider than its room. Returns how far to raise the larger text.
+static long select_fitting_font(HDC dc, void* font, const char* text, long room, long raise) {
+    SIZE extent;
+    void* original = rge_base_game->get_font(RGE_FONT_ARIAL_10_NORMAL)->font;
+    gdi_select_object(dc, (HGDIOBJ) font);
+    if (font != rge_base_game->get_font(GAME_PANEL_FONT)->font)
+        return 0;
+    gdi_get_text_extent_point32(dc, text, (int) strlen(text), &extent);
+    if (extent.cx <= room)
+        return raise;
+    gdi_select_object(dc, (HGDIOBJ) original);
+    return 0;
+}
+#define FIT_TEXT(text, room, raise) -select_fitting_font((HDC) this->render_area->DrawDc, this->font, text, room, raise)
+#else
+#define FIT_TEXT(text, room, raise)
+#endif
+
 TRIBE_Panel_Object::~TRIBE_Panel_Object() {
     if (this->health_pic != 0) {
         delete this->health_pic;
@@ -227,7 +247,7 @@ void TRIBE_Panel_Object::draw() {
                 rge_base_game->get_string2(RGE_STRING_TYPE_CIVILIZATION, this->game_obj->owner->master_player_id, 0, name, 100);
             }
 
-            gdi_text_out(this->render_area->DrawDc, this->pnl_x + 3, this->pnl_y - 2, name, (int) strlen(name));
+            gdi_text_out(this->render_area->DrawDc, this->pnl_x + 3, this->pnl_y - 2 FIT_TEXT(name, 122, 1), name, (int) strlen(name));
         }
 
         if (this->game_obj->master_obj->string_id < 1) {
@@ -244,11 +264,11 @@ void TRIBE_Panel_Object::draw() {
         else
             sprintf(name, "%s", str);
 
-        gdi_text_out(this->render_area->DrawDc, this->pnl_x + 3, this->pnl_y + 0x0d, name, (int) strlen(name));
+        gdi_text_out(this->render_area->DrawDc, this->pnl_x + 3, this->pnl_y + 0x0d FIT_TEXT(name, 122, 2), name, (int) strlen(name));
 
         if (this->game_obj->hp > 0.0f) {
             sprintf(str, "%d/%d", (int) this->game_obj->hp, (int) this->game_obj->master_obj->hp);
-            gdi_text_out(this->render_area->DrawDc, this->pnl_x + 3, this->pnl_y + 0x5c, str, (int) strlen(str));
+            gdi_text_out(this->render_area->DrawDc, this->pnl_x + 3, this->pnl_y + 0x5c FIT_TEXT(str, 122, 1), str, (int) strlen(str));
         }
 
         gdi_select_object(this->render_area->DrawDc, old_font);
@@ -598,6 +618,10 @@ void TRIBE_Panel_Object::draw_score() {
         gdi_set_bk_mode(this->render_area->DrawDc, TRANSPARENT);
         gdi_set_text_color(this->render_area->DrawDc, 0xFFFFFF);
         old_font = gdi_select_object(this->render_area->DrawDc, (HGDIOBJ) this->font);
+#if !defined(_MSC_VER) || _MSC_VER > 1200
+        // The score rows are only 14 pixels apart: keep the original size.
+        gdi_select_object(this->render_area->DrawDc, (HGDIOBJ) rge_base_game->get_font(RGE_FONT_ARIAL_10_NORMAL)->font);
+#endif
 
         x = (short) this->pnl_x + 3;
         x_val = (short) this->pnl_x + 90;
@@ -697,7 +721,7 @@ void TRIBE_Panel_Object::draw_item(int row, int pic_index, ValueType val_type, i
             gdi_set_text_color(this->render_area->DrawDc, 0xFFFFFF);
             HGDIOBJ old_font = gdi_select_object(this->render_area->DrawDc, (HGDIOBJ) this->font);
 
-            gdi_text_out(this->render_area->DrawDc, this->pnl_x + 88, this->pnl_y + row * 20 + 33, val_str, strlen(val_str));
+            gdi_text_out(this->render_area->DrawDc, this->pnl_x + 88, this->pnl_y + row * 20 + 33 FIT_TEXT(val_str, 38, 2), val_str, strlen(val_str));
 
             gdi_select_object(this->render_area->DrawDc, old_font);
             this->render_area->ReleaseDc("tpnl_obj::draw_item");
